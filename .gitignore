@@ -1,0 +1,10 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.streamlit/secrets.toml
+# The assessment brief is confidential and must not be committed
+*Assessment*.pdf
+*assessment*.pdf
