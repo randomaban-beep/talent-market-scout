@@ -3,12 +3,13 @@ from __future__ import annotations
 
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, StateGraph
+from langgraph.store.memory import InMemoryStore
 
 from . import nodes
 from .state import ScoutState
 
 
-def build_graph(checkpointer=None):
+def build_graph(checkpointer=None, store=None):
     g = StateGraph(ScoutState)
     for name in ("intake", "assess_clarity", "clarify", "apply_answers", "plan_search", "approve_plan",
                  "fetch_postings", "broaden", "analyse_batch", "aggregate", "write_brief"):
@@ -28,4 +29,4 @@ def build_graph(checkpointer=None):
     g.add_edge("analyse_batch", "aggregate")
     g.add_edge("aggregate", "write_brief")
     g.add_edge("write_brief", END)
-    return g.compile(checkpointer=checkpointer or MemorySaver())
+    return g.compile(checkpointer=checkpointer or MemorySaver(), store=store or InMemoryStore())

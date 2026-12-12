@@ -123,9 +123,19 @@ SKILL_ALIASES = {
 }
 
 
+# Safety net behind the prompt: generic phrases that are activities, not skills.
+GENERIC_SKILLS = {
+    "data analysis", "analytics", "data analytics", "data management", "data science",
+    "debugging", "automation", "actionable insights", "design specifications",
+    "software applications", "software architecture", "software engineering",
+    "ai", "reporting", "communication", "problem solving", "teamwork", "data",
+    "software development", "business intelligence",
+}
+
+
 def canonical_skill(raw: str) -> str:
     s = re.sub(r"\s+", " ", (raw or "").strip().strip(".,;:()"))
-    if not s:
+    if not s or s.lower() in GENERIC_SKILLS:
         return ""
     key = s.lower()
     if key in SKILL_ALIASES:
@@ -294,6 +304,22 @@ def compute_stats(
     }
 
 
+def narrative_signals(stats: dict) -> dict:
+    """Facts the narrative step may rely on, so the LLM does not guess at them."""
+    n, emp = stats["counts"]["relevant"], stats["employers"]
+    if n < 20 or emp["top5_share"] is None:
+        conc = "not meaningful (fewer than 20 relevant postings)"
+    elif emp["top5_share"] >= 60:
+        conc = "high"
+    elif emp["top5_share"] >= 35:
+        conc = "moderate"
+    else:
+        conc = "low"
+    return {"employer_concentration": conc, "top5_employer_share_pct": emp["top5_share"],
+            "distinct_employers": emp["distinct"], "relevant_postings": n,
+            "sample_size_note": "small, directional only" if n < config.MIN_POSTINGS else "adequate"}
+
+
 # ---------------------------------------------------------------------- confidence
 LEVELS = ["Low", "Medium", "High"]
 
@@ -329,16 +355,20 @@ def build_insights(stats: dict, location: str, plan: dict) -> list[dict]:
             rec["n_dated"]))
     if emp["top"]:
         names = ", ".join(f"{e['name']} ({e['postings']})" for e in emp["top"])
-        out.append(_ins(
-            "Top employers",
-            f"Top hiring employers: {names}. The top 5 account for {emp['top5_share']}% of relevant postings "
-            f"across {emp['distinct']} distinct employers.", emp["top5_postings"]))
+        if n >= 20:
+            emp_stmt = (f"Top hiring employers: {names}. The top 5 account for {emp['top5_share']}% of relevant "
+                        f"postings across {emp['distinct']} distinct employers.")
+        else:
+            emp_stmt = (f"Top hiring employers: {names} (across {emp['distinct']} distinct employers; "
+                        "sample too small to measure concentration).")
+        out.append(_ins("Top employers", emp_stmt, emp["top5_postings"]))
     if sal["n_disclosed"]:
+        p_word = "posting" if sal["n_disclosed"] == 1 else "postings"
         out.append(_ins(
             "Compensation",
             f"Median annual pay {_money(sal['median'], sal['currency'])} (middle 50%: "
             f"{_money(sal['p25'], sal['currency'])} to {_money(sal['p75'], sal['currency'])}), from "
-            f"{sal['n_disclosed']} postings with employer-stated pay; {sal['disclosure_rate']}% of relevant postings disclose pay.",
+            f"{sal['n_disclosed']} {p_word} with employer-stated pay; {sal['disclosure_rate']}% of relevant postings disclose pay.",
             sal["n_disclosed"], sal["dispersion"]))
     else:
         out.append(_ins("Compensation", "No usable employer-stated salary data in the relevant postings.", 0))

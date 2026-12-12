@@ -136,6 +136,14 @@ samples/        the two sample runs
   heuristic by magnitude since Adzuna does not state the pay period.
 - **Outlook** is a model judgement from demand signals; it is not validated against time-to-hire data.
 - **Location** is whatever Adzuna's `where` + radius understands; a state-wide query ignores the radius.
-- **Relevance** is judged per posting by an LLM, and was not evaluated against human labels.
-- **Memory is in-process** (`MemorySaver`): restarting the process loses paused runs.
-- The optional long-term memory (LangGraph Store) stretch goal is not implemented.
+- **Relevance** is judged per posting by an LLM, and was not evaluated against human labels. The first
+  version was too strict (8 of 71 title-matched "Data Analyst" postings confirmed), so the prompt now
+  defaults to relevant when a posting is a close variant of the role.
+- **The "enough postings" gate counts title-matched postings**, because relevance is only known after the
+  LLM analysis. A run can therefore pass the gate and still end with fewer confirmed-relevant postings;
+  the brief warns when that happens.
+- **De-duplication** collapses postings with the same title, company and location, so genuinely repeated
+  openings at one employer count once.
+- **Skills** are extracted from snippets, filtered through a stoplist of generic phrases, and merged with an
+  alias map; unusual spellings may still be counted separately.
+- **Memory is in-process** (`MemorySaver` and `InMemoryStore`): restarting the process loses paused runs and saved user preferences (such as `currency`).

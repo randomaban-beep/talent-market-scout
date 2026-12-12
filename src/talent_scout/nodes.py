@@ -8,8 +8,11 @@ from __future__ import annotations
 
 import logging
 import math
+import re
 
 from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_core.runnables import RunnableConfig
+from langgraph.store.base import BaseStore
 from langgraph.types import Send, interrupt
 
 from . import analysis, config, llm, prompts
@@ -20,13 +23,30 @@ from .tools import search_jobs
 
 log = logging.getLogger(__name__)
 
+# Questions about optional details are dropped: the search works without them.
+OPTIONAL_Q = re.compile(r"senior|junior|seniority|experience level|level of|remote|on-?site|hybrid|"
+                        r"work mode|currency|salary|pay range|full-?time|part-?time", re.I)
+
 
 # =========================================================================== intake
-def intake(state: ScoutState) -> dict:
+def intake(state: ScoutState, config: RunnableConfig, store: BaseStore) -> dict:
     req = HiringRequest(**state["request"])
-    clean = req.model_copy(update={
-        "role": analysis.clean_text(req.role), "location": analysis.clean_text(req.location)})
-    return {"request": clean.model_dump(), "clarify_round": 0, "fetch_attempt": 0}
+    updates = {"role": analysis.clean_text(req.role), "location": analysis.clean_text(req.location)}
+    assumptions: list[str] = []
+    if store is not None:
+        user_id = (config.get("configurable") or {}).get("user_id", "default")
+        ns = ("preferences", str(user_id))
+        if req.currency:
+            cur = req.currency.strip().upper()
+            updates["currency"] = cur
+            store.put(ns, "defaults", {"currency": cur})
+        else:
+            saved = store.get(ns, "defaults")
+            if saved and saved.value.get("currency"):
+                updates["currency"] = saved.value["currency"]
+                assumptions.append(f"Applied saved currency preference ({updates['currency']}) from memory.")
+    clean = req.model_copy(update=updates)
+    return {"request": clean.model_dump(), "clarify_round": 0, "fetch_attempt": 0, "assumptions": assumptions}
 
 
 # ====================================================================== clarification
@@ -36,7 +56,9 @@ def assess_clarity(state: ScoutState) -> dict:
             ClarityCheck, prompts.CLARITY_SYSTEM,
             prompts.clarity_user(state["request"], state.get("qa_history", []), state.get("clarify_round", 0)))
         data = c.model_dump()
-        data["questions"] = [q.strip() for q in data["questions"] if q.strip()][:3]
+        # Code-level guard: the prompt forbids optional-detail questions but models still ask them.
+        data["questions"] = [q.strip() for q in data["questions"]
+                             if q.strip() and not OPTIONAL_Q.search(q)][:3]
         if not data["questions"]:
             data["is_clear"] = True
         return {"clarity": data}
@@ -270,7 +292,8 @@ def write_brief(state: ScoutState) -> dict:
     else:
         try:
             n = llm.structured(BriefNarrative, prompts.NARRATIVE_SYSTEM,
-                               prompts.narrative_user(req, stats, insights, plan, assumptions + warnings))
+                               prompts.narrative_user(req, stats, insights, plan, assumptions + warnings,
+                                                      analysis.narrative_signals(stats)))
             narrative = {"summary": n.summary, "suggested_title": n.suggested_title,
                          "rating": n.outlook_rating, "reason": n.outlook_reason}
         except llm.StructuredOutputError as e:

@@ -21,6 +21,21 @@ def test_dedupe_by_id_and_by_content():
     assert [p["id"] for p in analysis.dedupe([a, b, c, d])] == ["1", "3"]
 
 
+def test_generic_phrases_are_not_skills():
+    for s in ("Data Analysis", "Data Science", "Data Management", "Software Architecture",
+              "Software Engineering", "debugging", "Actionable Insights", "AI", "Software Applications"):
+        assert analysis.canonical_skill(s) == ""
+
+
+def test_narrative_signals_do_not_claim_concentration_on_small_samples():
+    base = {"counts": {"relevant": 8}, "employers": {"top5_share": 62, "distinct": 8}}
+    assert analysis.narrative_signals(base)["employer_concentration"].startswith("not meaningful")
+    big = {"counts": {"relevant": 100}, "employers": {"top5_share": 20, "distinct": 60}}
+    assert analysis.narrative_signals(big)["employer_concentration"] == "low"
+    assert analysis.narrative_signals({"counts": {"relevant": 100}, "employers": {"top5_share": 70, "distinct": 9}}
+                                      )["employer_concentration"] == "high"
+
+
 def test_skill_variants_merge():
     assert analysis.canonical_skill("Postgres") == analysis.canonical_skill("PostgreSQL") == "PostgreSQL"
     assert analysis.canonical_skill("ms excel") == "Excel"
@@ -97,3 +112,15 @@ def test_sanitize_plan_clamps_bad_values():
     assert p["country"] == "in" and p["where"] == "Bangalore"
     assert p["max_days_old"] == 365 and p["distance_km"] == 0 and p["target_postings"] == 20
     assert p["currency"] == "INR"
+
+
+def test_build_insights_small_sample_and_singular_posting():
+    posts = [_posting(1, "Acme Inc", 500_000, 700_000), _posting(2, "Beta")]
+    ext = [
+        {"id": "1", "is_relevant": True, "skills": ["SQL"], "seniority": "mid", "work_mode": "remote"},
+        {"id": "2", "is_relevant": True, "skills": ["SQL"], "seniority": "mid", "work_mode": "onsite"},
+    ]
+    stats = analysis.compute_stats(posts, ext, {"fetched": 2, "unique": 2, "title_matched": 2}, "INR")
+    ins = {i["category"]: i["statement"] for i in analysis.build_insights(stats, "Bangalore", {"max_days_old": 30})}
+    assert "too small to measure concentration" in ins["Top employers"]
+    assert "from 1 posting with employer-stated pay" in ins["Compensation"]

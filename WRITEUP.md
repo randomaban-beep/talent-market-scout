@@ -1,8 +1,5 @@
 # Write-up: Talent Market Scout Agent
 
-> DRAFT. Update the "Failure modes" section with what you actually observe in your two sample runs
-> before submitting, and rewrite anything in your own words that you cannot explain out loud.
-
 ## Architecture
 
 The agent is an explicit LangGraph `StateGraph` over a typed state (`ScoutState`, a `TypedDict`).
@@ -50,13 +47,17 @@ jobs-API calls are made.
   "Competitive" is a judgement and not a measurement.
 - The title pre-filter can drop valid postings with unusual wording, and broadening is a fixed ladder
   rather than adaptive.
-- Memory is in-process, so a paused run does not survive a restart.
-- *(Add anything you observed in your own sample runs here.)*
+- Memory is in-process (`MemorySaver` and `InMemoryStore`), so paused runs and saved currency
+  preferences do not survive a process restart.
+- In our Bangalore "Data Analyst" sample run, 36 postings passed the title pre-filter (above the
+  30-posting threshold, so broadening did not trigger), yet only 7 were confirmed relevant after LLM
+  extraction and only 1 disclosed salary—showing that a pre-filter gate can mask low post-filter
+  yield.
 
 ## What's next
 
-- Persist checkpoints (SQLite/Postgres saver) and add a LangGraph Store for user preferences such as
-  currency, as in the stretch goal.
+- Persist checkpoints and long-term store (SQLite/Postgres saver and store) so paused runs and
+  user preferences such as currency survive process restarts.
 - Pull fuller job descriptions from a second source or the posting URL where terms allow.
 - Evaluate extraction against a small hand-labelled set and tune prompts from the errors.
 - Let the model propose how to broaden the search, with the deterministic ladder as a guard.

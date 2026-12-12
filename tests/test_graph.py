@@ -143,6 +143,37 @@ def test_ambiguous_request_pauses_then_resumes_on_same_thread(monkeypatch):
     assert fake.clarity_calls == 2 and fake.refine_calls == 1          # re-checked after the answer
 
 
+def test_optional_detail_questions_are_dropped(monkeypatch):
+    class Chatty(FakeLLM):
+        def __call__(self, schema, system, user):
+            if schema is ClarityCheck:
+                return ClarityCheck(is_clear=False, assumptions=[], reasoning="x", questions=[
+                    "Which engineering field?", "Is this position remote or on-site?",
+                    "What seniority level are you considering?"])
+            return super().__call__(schema, system, user)
+
+    install(monkeypatch, Chatty(), [50])
+    g = build_graph()
+    cfg = {"configurable": {"thread_id": "t11"}}
+    g.invoke({"request": {"role": "Engineer", "location": "Texas"}}, cfg)
+    assert g.get_state(cfg).tasks[0].interrupts[0].value["questions"] == ["Which engineering field?"]
+
+
+def test_only_optional_questions_means_no_pause(monkeypatch):
+    class OnlyOptional(FakeLLM):
+        def __call__(self, schema, system, user):
+            if schema is ClarityCheck:
+                return ClarityCheck(is_clear=False, assumptions=[], reasoning="x",
+                                    questions=["Remote or on-site?"])
+            return super().__call__(schema, system, user)
+
+    install(monkeypatch, OnlyOptional(), [50])
+    g = build_graph()
+    cfg = {"configurable": {"thread_id": "t12"}}
+    g.invoke(REQ, cfg)
+    assert not g.get_state(cfg).next and g.get_state(cfg).values["brief"]
+
+
 def test_vague_answers_stop_after_max_rounds_and_record_assumption(monkeypatch):
     class AlwaysAmbiguous(FakeLLM):
         def __call__(self, schema, system, user):
@@ -239,3 +270,15 @@ def test_plan_approval_pause_applies_user_edits(monkeypatch):
     g.invoke(Command(resume={"max_days_old": 60}), cfg)
     v = g.get_state(cfg).values
     assert v["plan"]["max_days_old"] == 60 and v["brief"]
+
+
+def test_store_remembers_currency_across_runs(monkeypatch):
+    install(monkeypatch, FakeLLM(), [50])
+    g = build_graph()
+    g.invoke({"request": {"role": "Software Engineer", "location": "Texas", "currency": "EUR"}},
+             {"configurable": {"thread_id": "s1", "user_id": "u1"}})
+    g.invoke({"request": {"role": "Software Engineer", "location": "Texas"}},
+             {"configurable": {"thread_id": "s2", "user_id": "u1"}})
+    v = g.get_state({"configurable": {"thread_id": "s2", "user_id": "u1"}}).values
+    assert v["request"]["currency"] == "EUR"
+    assert any("saved currency preference (EUR)" in a for a in v["brief"]["run_notes"]["assumptions"])
