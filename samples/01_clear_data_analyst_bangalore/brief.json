@@ -1,0 +1,79 @@
+{
+  "request": {
+    "role": "Data Analyst",
+    "location": "Bangalore",
+    "seniority": null,
+    "work_mode": null,
+    "currency": null,
+    "notes": null
+  },
+  "summary": "The market for Data Analysts in Bangalore shows a low volume of relevant postings, with only 6 postings identified in the last 30 days. The data coverage is limited, with no disclosed salary information and a small sample size, indicating that findings should be treated as directional.",
+  "insights": [
+    {
+      "category": "Demand & volume",
+      "statement": "6 relevant postings for this role in Bangalore over the last 30 days (155 fetched, 134 after de-duplication, 36 analysed).",
+      "confidence": "Low",
+      "postings_count": 6
+    },
+    {
+      "category": "Recency",
+      "statement": "Median posting age is 0.4 days; 100% were posted in the last 14 days.",
+      "confidence": "Low",
+      "postings_count": 6
+    },
+    {
+      "category": "Top employers",
+      "statement": "Top hiring employers: ZEISS (1), MiQ (1), Labcorp (1), Kyndryl (1), Insight Global (1) (across 6 distinct employers; sample too small to measure concentration).",
+      "confidence": "Low",
+      "postings_count": 5
+    },
+    {
+      "category": "Compensation",
+      "statement": "No usable employer-stated salary data in the relevant postings.",
+      "confidence": "Low",
+      "postings_count": 0
+    },
+    {
+      "category": "Skills",
+      "statement": "Most requested skills (share of relevant postings, counted once per posting): Python (33%), SQL (33%), PySpark (17%), SAS (17%). Counts come from posting text returned by the API, which can be truncated, so treat them as lower bounds.",
+      "confidence": "Low",
+      "postings_count": 1
+    },
+    {
+      "category": "Seniority mix",
+      "statement": "Among postings that state it: mid 2.",
+      "confidence": "Low",
+      "postings_count": 2
+    }
+  ],
+  "recommendations": {
+    "suggested_title": "Data Analyst",
+    "salary_band": null,
+    "top_skills": [
+      "Python",
+      "SQL",
+      "PySpark",
+      "SAS"
+    ]
+  },
+  "hiring_outlook": {
+    "rating": "Hard to fill",
+    "reason": "Few relevant postings and limited employer diversity suggest a challenging hiring environment."
+  },
+  "run_notes": {
+    "questions_and_answers": [],
+    "postings_fetched": 155,
+    "postings_unique": 134,
+    "postings_title_matched": 36,
+    "postings_analysed": 36,
+    "postings_relevant": 6,
+    "search_attempts": 1,
+    "broadened": false,
+    "assumptions": [
+      "Hiring outlook is a heuristic based on demand-side signals only; no candidate-supply data was available."
+    ],
+    "warnings": [
+      "Fewer than 30 relevant postings were found; treat findings as directional."
+    ]
+  }
+}

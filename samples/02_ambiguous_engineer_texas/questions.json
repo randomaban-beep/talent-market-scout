@@ -1,0 +1,10 @@
+[
+  {
+    "question": "What type of Engineer are you looking for (e.g., Software, Civil, Mechanical)?",
+    "answer": "Software engineer (backend)"
+  },
+  {
+    "question": "Which city in Texas are you focusing on, or is it the entire state?",
+    "answer": "Austin and the surrounding metro area"
+  }
+]

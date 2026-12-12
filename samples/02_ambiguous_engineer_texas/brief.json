@@ -1,0 +1,105 @@
+{
+  "request": {
+    "role": "Software Engineer",
+    "location": "Austin, Texas, USA",
+    "seniority": null,
+    "work_mode": null,
+    "currency": null,
+    "notes": "The location is specified as Austin and the surrounding metro area."
+  },
+  "summary": "The market for Software Engineers in Austin, Texas, shows a moderate level of demand with 23 relevant postings in the last 30 days. However, the sample size is small, and the data on compensation is limited, with only 30% of postings disclosing pay. The insights suggest a directional outlook for this role, particularly in the context of a few key employers dominating the market.",
+  "insights": [
+    {
+      "category": "Demand & volume",
+      "statement": "23 relevant postings for this role in Austin, Texas, USA over the last 30 days (200 fetched, 141 after de-duplication, 51 analysed).",
+      "confidence": "Medium",
+      "postings_count": 23
+    },
+    {
+      "category": "Recency",
+      "statement": "Median posting age is 1.1 days; 96% were posted in the last 14 days.",
+      "confidence": "Medium",
+      "postings_count": 23
+    },
+    {
+      "category": "Top employers",
+      "statement": "Top hiring employers: Oracle (7), eBay (1), Workshop Studio (1), Visa (1), Turing (1). The top 5 account for 48% of relevant postings across 17 distinct employers.",
+      "confidence": "Medium",
+      "postings_count": 11
+    },
+    {
+      "category": "Compensation",
+      "statement": "Median annual pay USD 169,050 (middle 50%: USD 164,850 to USD 171,825), from 7 postings with employer-stated pay; 30% of relevant postings disclose pay.",
+      "confidence": "Low",
+      "postings_count": 7
+    },
+    {
+      "category": "Skills",
+      "statement": "Most requested skills (share of relevant postings, counted once per posting): Python (13%), Angular (9%), Java (9%), JavaScript (9%), TypeScript (9%). Counts come from posting text returned by the API, which can be truncated, so treat them as lower bounds.",
+      "confidence": "Low",
+      "postings_count": 2
+    },
+    {
+      "category": "Seniority mix",
+      "statement": "Among postings that state it: mid 6, lead or above 3, intern 1, senior 1.",
+      "confidence": "Medium",
+      "postings_count": 11
+    },
+    {
+      "category": "Work mode",
+      "statement": "Among postings that state it: remote 2, onsite 2, hybrid 1.",
+      "confidence": "Low",
+      "postings_count": 5
+    }
+  ],
+  "recommendations": {
+    "suggested_title": "Software Engineer",
+    "salary_band": {
+      "currency": "USD",
+      "period": "annual",
+      "low": 164850.0,
+      "median": 169050.0,
+      "high": 171825.0,
+      "postings_with_salary": 7
+    },
+    "top_skills": [
+      "Python",
+      "Angular",
+      "Java",
+      "JavaScript",
+      "TypeScript",
+      "AWS"
+    ]
+  },
+  "hiring_outlook": {
+    "rating": "Competitive",
+    "reason": "Moderate employer concentration with 23 relevant postings."
+  },
+  "run_notes": {
+    "questions_and_answers": [
+      {
+        "question": "What type of Engineer are you looking for (e.g., Software, Civil, Mechanical)?",
+        "answer": "Software engineer (backend)"
+      },
+      {
+        "question": "Which city in Texas are you focusing on, or is it the entire state?",
+        "answer": "Austin and the surrounding metro area"
+      }
+    ],
+    "postings_fetched": 200,
+    "postings_unique": 141,
+    "postings_title_matched": 51,
+    "postings_analysed": 51,
+    "postings_relevant": 23,
+    "search_attempts": 1,
+    "broadened": false,
+    "assumptions": [
+      "The role is specifically for a backend Software Engineer in Austin and the surrounding metro area.",
+      "Hiring outlook is a heuristic based on demand-side signals only; no candidate-supply data was available.",
+      "Adzuna-predicted salaries were excluded; only employer-stated pay is used."
+    ],
+    "warnings": [
+      "Fewer than 30 relevant postings were found; treat findings as directional."
+    ]
+  }
+}
