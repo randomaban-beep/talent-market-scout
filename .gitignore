@@ -6,7 +6,7 @@ __pycache__/
 .vscode/
 .pytest_cache/
 .streamlit/secrets.toml
-# The assessment brief is confidential and must not be committed
+# Local docs and personal notes
 *Assessment*.pdf
 *assessment*.pdf
 docs/WALKTHROUGH.md

@@ -49,10 +49,11 @@ jobs-API calls are made.
   rather than adaptive.
 - Memory is in-process (`MemorySaver` and `InMemoryStore`), so paused runs and saved currency
   preferences do not survive a process restart.
-- In our Bangalore "Data Analyst" sample run, 36 postings passed the title pre-filter (above the
-  30-posting threshold, so broadening did not trigger), yet only 7 were confirmed relevant after LLM
-  extraction and only 1 disclosed salary—showing that a pre-filter gate can mask low post-filter
-  yield.
+- In my Bangalore "Data Analyst" sample run, 36 postings passed the title pre-filter (above the
+  30-posting threshold, so broadening did not trigger), yet only 6 were confirmed relevant after LLM
+  extraction and none disclosed salary—showing that a pre-filter gate can mask low post-filter
+  yield. Similarly, the Austin "Software Engineer" run had 23 confirmed-relevant postings out of
+  51 analysed (7 with disclosed pay), keeping overall confidence at Medium/Low.
 
 ## What's next
 
