@@ -35,7 +35,7 @@ most likely reading and records it as an assumption, so a vague answer cannot ca
 An optional second pause (`approve_plan`) lets the user approve or edit the search plan before any
 jobs-API calls are made.
 
-## Failure modes (be honest)
+## Failure modes
 
 - Adzuna returns only a snippet of each description, so skill percentages are lower bounds and
   skills mentioned late in a posting are missed.

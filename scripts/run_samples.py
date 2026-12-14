@@ -26,4 +26,4 @@ def scripted(payload):
 
 v = run({"role": "Engineer", "location": "Texas"}, ask=scripted)
 save(v, str(ROOT / "02_ambiguous_engineer_texas"))
-print("Done. Check samples/ and read the briefs before submitting.")
+print("Done. Sample briefs written to samples/.")
